@@ -39,6 +39,19 @@ Services are exposed lazily as `paymentIntents`, `subscriptions`, `pay`,
 `rates`, `products`, and `prices`. API responses are `OrcaRailObject` values
 that support both property and array access.
 
+Every payment intent and its `latest_transaction` say how the payment settles
+(read-only):
+
+```php
+use OrcaRail\Enum\SettlementType;
+
+$type = SettlementType::from($intent->settlement->type);
+if ($intent->non_custodial) {
+    // EvmReceiver, BtcXpub or SolanaDirect: OrcaRail holds no key for the address
+    echo $intent->settlement->address, ' ', $intent->settlement->tx_hash ?? 'not settled yet';
+}
+```
+
 Webhook events must be constructed from the unmodified request body:
 
 ```php

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OrcaRail\Tests;
 
 use OrcaRail\CatalogPlanMetadata;
+use OrcaRail\Enum\SettlementType;
 use OrcaRail\OrcaRailClient;
 use OrcaRail\OrcaRailObject;
 use PHPUnit\Framework\TestCase;
@@ -198,5 +199,28 @@ final class ServiceTest extends TestCase
         self::assertSame(3, $object->extra->value);
         self::assertSame($object->toArray(), $object->jsonSerialize());
         self::assertCount(4, iterator_to_array($object));
+    }
+
+    public function testPaymentIntentExposesTheSettlementFields(): void
+    {
+        $transport = new RecordingClient([
+            'id' => 'pi_nc',
+            'non_custodial' => true,
+            'settlement' => ['type' => 'evm_receiver', 'address' => '0xreceiver', 'tx_hash' => '0xclaim'],
+            'latest_transaction' => [
+                'id' => 'pt_1',
+                'non_custodial' => true,
+                'settlement' => ['type' => 'evm_receiver', 'address' => '0xreceiver', 'tx_hash' => '0xclaim'],
+            ],
+        ]);
+        $client = new OrcaRailClient(['api_key' => 'ak_test_1', 'api_secret' => 'sk_test_1', 'http_client' => $transport]);
+
+        $intent = $client->paymentIntents->retrieve('pi_nc');
+
+        self::assertTrue($intent->non_custodial);
+        self::assertSame(SettlementType::EvmReceiver, SettlementType::from($intent->settlement->type));
+        self::assertSame('0xclaim', $intent->settlement->tx_hash);
+        self::assertSame('0xclaim', $intent->latest_transaction->settlement->tx_hash);
+        self::assertSame(SettlementType::Legacy, SettlementType::from('legacy'));
     }
 }
