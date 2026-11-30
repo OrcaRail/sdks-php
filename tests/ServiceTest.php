@@ -222,5 +222,6 @@ final class ServiceTest extends TestCase
         self::assertSame('0xclaim', $intent->settlement->tx_hash);
         self::assertSame('0xclaim', $intent->latest_transaction->settlement->tx_hash);
         self::assertSame(SettlementType::Legacy, SettlementType::from('legacy'));
+        self::assertSame(SettlementType::EvmHub, SettlementType::from('evm_hub'));
     }
 }

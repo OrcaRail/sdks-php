@@ -12,6 +12,8 @@ enum SettlementType: string
 {
     /** A receiver contract that pays the merchant, the fee and the commission in fixed shares. */
     case EvmReceiver = 'evm_receiver';
+    /** An auto-charge the SubscriptionHub contract pulled and split in the charge transaction. */
+    case EvmHub = 'evm_hub';
     /** An address derived from the merchant's own extended public key. */
     case BtcXpub = 'btc_xpub';
     /** The merchant's own Solana address, paid in one transaction with the fee. */

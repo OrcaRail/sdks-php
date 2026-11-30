@@ -45,9 +45,10 @@ Every payment intent and its `latest_transaction` say how the payment settles
 ```php
 use OrcaRail\Enum\SettlementType;
 
-$type = SettlementType::from($intent->settlement->type);
+// tryFrom: a settlement type added later reads as null instead of throwing.
+$type = SettlementType::tryFrom($intent->settlement->type);
 if ($intent->non_custodial) {
-    // EvmReceiver, BtcXpub or SolanaDirect: OrcaRail holds no key for the address
+    // EvmReceiver, EvmHub, BtcXpub or SolanaDirect: OrcaRail holds no key for the address
     echo $intent->settlement->address, ' ', $intent->settlement->tx_hash ?? 'not settled yet';
 }
 ```
