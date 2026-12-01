@@ -224,4 +224,26 @@ final class ServiceTest extends TestCase
         self::assertSame(SettlementType::Legacy, SettlementType::from('legacy'));
         self::assertSame(SettlementType::EvmHub, SettlementType::from('evm_hub'));
     }
+
+    public function testSolanaDirectIntentExposesTheSolanaPayBlock(): void
+    {
+        $url = 'https://api.orcarail.com/api/v1/payments/solana-pay/7ZPSuf7mJqNDdGL2GcJbCsrFhYzPjKiNcUyUZWdu1u9t';
+        $transport = new RecordingClient([
+            'id' => 'pi_sol',
+            'non_custodial' => true,
+            'settlement' => ['type' => 'solana_direct', 'address' => '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin', 'tx_hash' => null],
+            'solana_pay' => [
+                'recipient' => '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin',
+                'reference' => '7ZPSuf7mJqNDdGL2GcJbCsrFhYzPjKiNcUyUZWdu1u9t',
+                'transaction_request_url' => $url,
+            ],
+        ]);
+        $client = new OrcaRailClient(['api_key' => 'ak_test_1', 'api_secret' => 'sk_test_1', 'http_client' => $transport]);
+
+        $intent = $client->paymentIntents->retrieve('pi_sol');
+
+        self::assertSame(SettlementType::SolanaDirect, SettlementType::tryFrom($intent->settlement->type));
+        self::assertSame($url, $intent->solana_pay->transaction_request_url);
+        self::assertSame('9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin', $intent->solana_pay->recipient);
+    }
 }

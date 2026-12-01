@@ -51,6 +51,12 @@ if ($intent->non_custodial) {
     // EvmReceiver, EvmHub, BtcXpub or SolanaDirect: OrcaRail holds no key for the address
     echo $intent->settlement->address, ' ', $intent->settlement->tx_hash ?? 'not settled yet';
 }
+
+// A Solana payment straight to the merchant is paid with Solana Pay only:
+// show a QR of the transaction request, never the reference as an address.
+if ($type === SettlementType::SolanaDirect && isset($intent->solana_pay)) {
+    $qr = 'solana:' . rawurlencode($intent->solana_pay->transaction_request_url);
+}
 ```
 
 Webhook events must be constructed from the unmodified request body:
