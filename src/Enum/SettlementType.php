@@ -18,6 +18,9 @@ enum SettlementType: string
     case BtcXpub = 'btc_xpub';
     /** The merchant's own Solana address, paid in one transaction with the fee. */
     case SolanaDirect = 'solana_direct';
-    /** An OrcaRail deposit address, withdrawn to the merchant automatically. */
+    /**
+     * @deprecated Only payments made before custody was retired carry it; new
+     * payments never do. Removed in the next major version.
+     */
     case Legacy = 'legacy';
 }

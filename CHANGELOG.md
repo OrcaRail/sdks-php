@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Deprecated `SettlementType::Legacy`: only payments made before OrcaRail retired custody
+  carry it; new payments never do. It is removed in the next major version.
+
 ## 1.4.0 - 2026-11-09
 
 - Security: service methods now throw `InvalidArgumentException` for an id or slug that would
